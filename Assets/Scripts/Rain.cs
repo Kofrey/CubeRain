@@ -12,8 +12,8 @@ public class Rain : MonoBehaviour
     [SerializeField] private int _poolMaxSize = 200;
     [SerializeField] private float _repeatRate = 0.15f;
     [SerializeField] private float _rainSize = 15.0f;
-    [SerializeField] private float _minDeactivationTimer = 3.0f;
-    [SerializeField] private float _maxDeactivationTimer = 5.0f;
+    [SerializeField] private float _minDeactivationTime = 2.0f;
+    [SerializeField] private float _maxDeactivationTime = 5.0f;
 
     private ObjectPool<Cube> _pool;
 
@@ -60,7 +60,7 @@ public class Rain : MonoBehaviour
 
     private IEnumerator WaitForReleaseCube(Cube cube)
     {
-        yield return new WaitForSeconds(UserUtils.GenerateRandomNumber(_minDeactivationTimer, _maxDeactivationTimer));
+        yield return new WaitForSeconds(UserUtils.GenerateRandomNumber(_minDeactivationTime, _maxDeactivationTime));
         _pool.Release(cube); 
     }
 

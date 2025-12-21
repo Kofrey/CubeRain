@@ -1,12 +1,12 @@
 using UnityEngine;
 using TMPro;
 
-public class UITextUpdater : MonoBehaviour
+public class UIText<T, N> : MonoBehaviour where T : Spawner<N> where N : PooledObject
 {
     [SerializeField] private TMP_Text _spawned;
     [SerializeField] private TMP_Text _created;
     [SerializeField] private TMP_Text _active;
-    [SerializeField] private Spawner _spawner;
+    [SerializeField] private T _spawner;
 
     private void Update()
     {

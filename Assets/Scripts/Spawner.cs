@@ -4,16 +4,18 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
 
-public class Spawner : MonoBehaviour
+public class Spawner<T> : MonoBehaviour where T : PooledObject
 {
-    [SerializeField] private PooledObject _prefab;
+    [SerializeField] private T _prefab;
     [SerializeField] private int _poolCapacity = 100;
     [SerializeField] private int _poolMaxSize = 200;
 
-    protected ObjectPool<PooledObject> _pool;
+    private ObjectPool<T> _pool;
 
     private int _spawnedObjectsNumber = 0;
     private int _instantiatedObjectsNumber = 0;
+
+    public event Action<T> ReleaseObject;
 
     public int ActiveCount => _pool.CountActive;
     public int SpawnedCount => _spawnedObjectsNumber;
@@ -21,42 +23,43 @@ public class Spawner : MonoBehaviour
 
     private void Awake()
     {
-        _pool = new ObjectPool<PooledObject>(
+        _pool = new ObjectPool<T>(
         createFunc: () => Create(_prefab),
-        actionOnGet: (PooledObject) => ActionOnGet(PooledObject),
-        actionOnRelease: (PooledObject) => PooledObject.gameObject.SetActive(false),
-        actionOnDestroy: (PooledObject) => OnObjectDestroy(PooledObject),
+        actionOnGet: (T) => ActionOnGet(T),
+        actionOnRelease: (T) => T.gameObject.SetActive(false),
+        actionOnDestroy: (T) => OnObjectDestroy(T),
         collectionCheck: true,
         defaultCapacity: _poolCapacity,
         maxSize: _poolMaxSize);
     }
 
-    public PooledObject GetObject()
+    public T GetObject()
     {
         _spawnedObjectsNumber++;
         return _pool.Get();
     }
 
-    protected virtual void ActionOnGet(PooledObject obj)
+    private void ActionOnGet(T obj)
     {
         obj.GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
         obj.gameObject.SetActive(true);
     }
 
-    protected virtual void OnObjectActivated(PooledObject obj) 
+    private void OnObjectActivated(T obj) 
     {
         _pool.Release(obj); 
+        ReleaseObject?.Invoke(obj);
     }
 
-    private PooledObject Create(PooledObject obj)
+    private T Create(T obj)
     {
-        PooledObject newObj = Instantiate(obj);
+        T newObj = Instantiate(obj);
         _instantiatedObjectsNumber++;
         newObj.Activated += OnObjectActivated;
         return newObj;
     }
 
-    private void OnObjectDestroy(PooledObject obj) 
+    private void OnObjectDestroy(T obj) 
     {
         obj.Activated -= OnObjectActivated;
         Destroy(obj.gameObject);

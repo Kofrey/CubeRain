@@ -1,0 +1,1 @@
+public class BombsUI : UIText<BombSpawner, Bomb> { }

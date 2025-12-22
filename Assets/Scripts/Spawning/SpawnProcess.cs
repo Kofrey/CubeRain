@@ -13,11 +13,13 @@ public class SpawnProcess : MonoBehaviour
     private void OnEnable()
     {
         _cubeSpawner.ReleaseObject += OnCubeReleased;
+        _bombSpawner.ReleaseObject += OnBombRelease;
     }
 
     private void OnDisable() 
     {
         _cubeSpawner.ReleaseObject -= OnCubeReleased;
+        _bombSpawner.ReleaseObject -= OnBombRelease;
     }
 
     private void Start()
@@ -25,9 +27,17 @@ public class SpawnProcess : MonoBehaviour
         StartCoroutine(SpawnCubes(_repeatRate));
     }
 
-    private void OnCubeReleased(Cube cube)
+    private void OnBombRelease(PooledObject bomb)
     {
-        Bomb bomb = _bombSpawner.GetObject();
+        Vector3 position = bomb.transform.position;
+        float radius = (bomb as Bomb).Radius;
+        float power = (bomb as Bomb).Power;
+        _exploder.Explode(position, radius, power);
+    }
+
+    private void OnCubeReleased(PooledObject cube)
+    {
+        Bomb bomb = (Bomb)_bombSpawner.GetObject();
         bomb.transform.position = cube.transform.position;
     }
 
@@ -43,6 +53,8 @@ public class SpawnProcess : MonoBehaviour
 
     private Vector3 GetCubeSpawnPoint()
     {
-        return _cubeSpawner.transform.position + new Vector3(UserUtils.GenerateRandomNumber(-_rainSize, _rainSize), 0, UserUtils.GenerateRandomNumber(-_rainSize, _rainSize));
+        float randomX = UserUtils.GenerateRandomNumber(-_rainSize, _rainSize);
+        float randomY = UserUtils.GenerateRandomNumber(-_rainSize, _rainSize);
+        return _cubeSpawner.transform.position + new Vector3(randomX, 0, randomY);
     }
 }

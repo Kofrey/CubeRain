@@ -1,11 +1,11 @@
 using UnityEngine;
 using System;
 
-public class PooledObject : MonoBehaviour
+public abstract class PooledObject : MonoBehaviour
 {
     public event Action<PooledObject> Activated;
 
-    public void Activate()
+    protected void Activate()
     {
         Activated?.Invoke(this);
     }

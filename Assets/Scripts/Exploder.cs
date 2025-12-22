@@ -2,15 +2,23 @@ using UnityEngine;
 
 public class Exploder : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    [SerializeField] private float _minImpact = 0.01f;
 
-    // Update is called once per frame
-    void Update()
+    public void Explode(Vector3 position, float radius, float power)
     {
-        
+        Collider[] hits = Physics.OverlapSphere(position, radius);
+
+        foreach(Collider hit in hits)
+        {
+            if(hit.transform.TryGetComponent<Rigidbody>(out Rigidbody hittedRigidbody))
+            {
+                Vector3 direction = hit.transform.position - position;
+                float sqrDistance = direction.sqrMagnitude;
+                float impactPower = power / sqrDistance ;
+
+                if (impactPower > _minImpact)
+                    hittedRigidbody.AddForce(direction * impactPower);
+            }
+        }
     }
 }

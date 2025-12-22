@@ -1,2 +1,2 @@
-public class CubesUI : UIText<CubeSpawner, Cube> { }
+public class CubesUI : UIText<Spawner<Cube>, Cube> { }
 

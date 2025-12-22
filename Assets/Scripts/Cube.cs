@@ -12,16 +12,6 @@ public class Cube : PooledObject
     [SerializeField] private float _maxDeactivationTimer = 5.0f;
 
     private bool _isActivated = false;
-
-    private void OnCollisionEnter(Collision other) 
-    {
-        if(!_isActivated && other.gameObject.TryGetComponent<Platform>(out _))
-        {
-            _isActivated = true;
-            _renderer.material.color = _activatedColor;
-            StartCoroutine(WaitForRelease());
-        }
-    }
      
     private void Awake()
     {
@@ -33,6 +23,16 @@ public class Cube : PooledObject
     {
         _isActivated = false;
         _renderer.material.color = _originalColor;
+    }
+
+    private void OnCollisionEnter(Collision other) 
+    {
+        if(!_isActivated && other.gameObject.TryGetComponent<Platform>(out _))
+        {
+            _isActivated = true;
+            _renderer.material.color = _activatedColor;
+            StartCoroutine(WaitForRelease());
+        }
     }
 
     private IEnumerator WaitForRelease()

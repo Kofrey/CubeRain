@@ -1,1 +1,1 @@
-public class BombsUI : UIText<BombSpawner, Bomb> { }
+public class BombsUI : UIText<Spawner<Bomb>, Bomb> { }
